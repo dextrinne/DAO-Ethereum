@@ -4,13 +4,80 @@ const fs = require("fs");
 const path = require("path");
 
 async function main() {
-    // At this stage, only local deployment is allowed.
-    if (network.name !== "localdao") {
-        throw new Error("Use the localdao network");
+   
+    if (
+        network.name !== "localdao" &&
+        network.name !== "hoodi"
+    ) {
+        throw new Error("Unsupported network");
     }
 
-    const [founderA, founderB, founderC, accountD] =
-        await ethers.getSigners();
+    const currentNetwork = await ethers.provider.getNetwork();
+
+    const expectedChainId =
+        network.name === "hoodi" ? 560048n : 31337n;
+
+    if (currentNetwork.chainId !== expectedChainId) {
+        throw new Error("Chain ID mismatch");
+    }
+
+    // Защита от случайного повторного деплоя в Hoodi
+    const deploymentFile = path.join(
+        __dirname,
+        "..",
+        "deployments",
+        `${network.name}.json`
+    );
+
+    if (
+        network.name === "hoodi" &&
+        fs.existsSync(deploymentFile)
+    ) {
+        throw new Error("Hoodi deployment already exists");
+    }
+
+    const signers = await ethers.getSigners();
+
+    let founderA;
+    let founderB;
+    let founderC;
+    let accountD;
+    let deployer;
+
+    if (network.name === "localdao") {
+
+        [founderA, founderB, founderC, accountD] = signers;
+
+        deployer = founderB;
+
+    } else {
+
+        founderA = {
+            address: "0x088a14526c99C997D9A66CFf781B3e472a084bFB"
+        };
+
+        founderB = {
+            address: "0x2FCde1FC8eb0FFCEda51414AbcD557BBae970826"
+        };
+
+        founderC = {
+            address: "0xBB80b53b5C0Df02aEEd4462dfb9b3Aa4d7ddD69e"
+        };
+
+        accountD = {
+            address: "0x0A6F7fA1F6aE270f61C5B562B767aEB7Fa3F38b2"
+        };
+
+        deployer = signers.find(
+            signer =>
+                signer.address.toLowerCase() ===
+                founderB.address.toLowerCase()
+        );
+
+        if (!deployer) {
+            throw new Error("Participant B signer is not available");
+        }
+    }
 
     const founders = [
         founderA.address,
@@ -21,12 +88,21 @@ async function main() {
     const initialVotes = [100, 100, 100];
 
     console.log("Network:", network.name);
-    console.log("Deployer:", founderB.address);
+    console.log("Deployer:", deployer.address);
 
-    // Deploy the DAO from participant B.
+    const balance = await ethers.provider.getBalance(
+        deployer.address
+    );
+
+    console.log(
+        "Deployer balance:",
+        ethers.formatEther(balance),
+        "ETH"
+    );
+
     const SimpleDAO = await ethers.getContractFactory(
         "SimpleDAO",
-        founderB
+        deployer
     );
 
     const dao = await SimpleDAO.deploy(
@@ -93,7 +169,10 @@ async function main() {
 
     fs.mkdirSync(directory, { recursive: true });
 
-    const file = path.join(directory, "localdao.json");
+    const file = path.join(
+    directory,
+    `${network.name}.json`
+    );
 
     fs.writeFileSync(
         file,

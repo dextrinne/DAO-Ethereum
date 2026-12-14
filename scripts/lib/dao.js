@@ -1,13 +1,16 @@
 
-const { ethers, network } = require("hardhat");
+const { ethers, network, artifacts } = require("hardhat");
 
 const fs = require("fs");
 const path = require("path");
 
 async function getDeployment() {
 
-    if (network.name !== "localdao") {
-        throw new Error("Use the localdao network");
+    if (
+         network.name !== "localdao" &&
+         network.name !== "hoodi"
+    ) {
+    throw new Error("Unsupported network");
     }
 
     const file = path.join(
@@ -98,11 +101,16 @@ async function getDao(actor = null) {
 
     } else {
 
-        dao = await ethers.getContractAt(
-            "SimpleDAO",
-            deployment.contractAddress
-        );
-    }
+          const artifact = await artifacts.readArtifact(
+                 "SimpleDAO"
+           );
+
+           dao = new ethers.Contract(
+                  deployment.contractAddress,
+                  artifact.abi,
+                  ethers.provider
+           );
+       }
 
     return { dao, deployment };
 }
