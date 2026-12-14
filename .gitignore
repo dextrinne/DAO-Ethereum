@@ -15,3 +15,14 @@ node_modules
 
 # Hardhat Ignition default folder for deployments against a local node
 ignition/deployments/chain-31337
+
+# Microsoft Office temporary files
+~$*
+~WRL*.tmp
+
+# Local Ethereum node secrets and data
+jwt.hex
+hoodi-node/
+geth-data/
+nimbus-data/
+nimbus-checkpoint-data/
