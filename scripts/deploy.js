@@ -4,7 +4,7 @@ const fs = require("fs");
 const path = require("path");
 
 async function main() {
-   
+
     if (
         network.name !== "localdao" &&
         network.name !== "hoodi"

@@ -1,6 +1,7 @@
 
 param(
-    [string]$NodeRoot = "D:\Blockchain\hoodi-node"
+    [string]$NodeRoot = "D:\Blockchain\hoodi-node",
+    [string]$RpcVHosts = "localhost"
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,6 +31,7 @@ geth --hoodi `
     --http.addr 127.0.0.1 `
     --http.port 8545 `
     --http.api "eth,net,web3" `
+    --http.vhosts "$RpcVHosts" `
     --authrpc.addr 127.0.0.1 `
     --authrpc.port 8551 `
     --authrpc.vhosts "localhost" `
