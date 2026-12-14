@@ -26,3 +26,6 @@ hoodi-node/
 geth-data/
 nimbus-data/
 nimbus-checkpoint-data/
+
+# Temporary local DAO deployment
+/deployments/localdao.json
