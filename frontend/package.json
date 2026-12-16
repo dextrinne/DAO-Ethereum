@@ -1,0 +1,20 @@
+{
+  "name": "simpledao-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "sync": "node sync.mjs",
+    "dev": "node sync.mjs && vite --host 127.0.0.1",
+    "build": "node sync.mjs && vite build",
+    "preview": "vite preview --host 127.0.0.1"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "web3": "4.16.0"
+  },
+  "devDependencies": {
+    "vite": "7.3.8"
+  }
+}
